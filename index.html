@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼성전자 감사 페스티벌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; background: #f5f7fa; color: #222; }
+
+  header { background: #1428A0; color: white; padding: 18px 16px 0; text-align: center; }
+  header h1 { font-size: 16px; font-weight: 700; }
+  header p { font-size: 11px; margin-top: 3px; opacity: 0.8; }
+
+  /* 탭 */
+  .tabs { display: flex; margin-top: 14px; border-bottom: none; }
+  .tab { flex: 1; padding: 10px 0; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.6); cursor: pointer; border-bottom: 3px solid transparent; text-align: center; }
+  .tab.active { color: white; border-bottom: 3px solid white; }
+
+  /* 행사안내 */
+  #page-info { display: none; padding: 0 0 32px; }
+  .hero { background: linear-gradient(135deg, #1428A0 0%, #0d1f7a 100%); color: white; padding: 28px 20px 24px; text-align: center; }
+  .hero .sub { font-size: 12px; opacity: 0.75; margin-bottom: 6px; }
+  .hero .title { font-size: 22px; font-weight: 800; line-height: 1.3; }
+  .hero .title span { color: #60d0ff; }
+  .hero .period { display: inline-block; margin-top: 10px; background: rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 16px; font-size: 12px; }
+
+  .benefits { padding: 20px 16px 0; display: flex; flex-direction: column; gap: 12px; }
+  .benefit-card { background: white; border-radius: 12px; padding: 16px; border: 1px solid #e0e4ef; display: flex; gap: 14px; align-items: flex-start; }
+  .benefit-badge { background: #1428A0; color: white; border-radius: 10px; padding: 10px 12px; text-align: center; flex-shrink: 0; min-width: 64px; }
+  .benefit-badge .pct { font-size: 22px; font-weight: 900; line-height: 1; }
+  .benefit-badge .label { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+  .benefit-body .title { font-size: 14px; font-weight: 700; color: #1428A0; margin-bottom: 4px; }
+  .benefit-body .desc { font-size: 12px; color: #555; line-height: 1.6; }
+  .benefit-body .note { font-size: 11px; color: #999; margin-top: 4px; line-height: 1.5; }
+
+  .section { padding: 20px 16px 0; }
+  .section-title { font-size: 14px; font-weight: 700; color: #1428A0; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid #e0e4ef; }
+  .info-box { background: white; border-radius: 10px; border: 1px solid #e0e4ef; padding: 14px 16px; font-size: 13px; color: #444; line-height: 1.8; }
+  .info-box b { color: #1428A0; }
+
+  .contact-box { background: #1428A0; color: white; border-radius: 10px; padding: 14px 16px; margin: 20px 16px 0; text-align: center; }
+  .contact-box .num { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+  .contact-box .sub { font-size: 11px; opacity: 0.8; margin-top: 3px; }
+
+  /* FAQ */
+  #page-faq { display: none; }
+  .search-wrap { padding: 14px 16px; background: #fff; border-bottom: 1px solid #e5e8ef; position: sticky; top: 0; z-index: 10; }
+  .search-box { display: flex; gap: 8px; }
+  .search-box input { flex: 1; padding: 10px 14px; border: 1.5px solid #1428A0; border-radius: 8px; font-size: 15px; outline: none; }
+  .search-box button { background: #1428A0; color: white; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  .clear-btn { background: none; border: none; color: #888; font-size: 12px; cursor: pointer; margin-top: 6px; display: none; }
+  .count { font-size: 12px; color: #666; padding: 10px 16px 0; }
+  .faq-list { padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .faq-item { background: white; border-radius: 10px; border: 1px solid #e0e4ef; overflow: hidden; }
+  .faq-q { padding: 13px 14px; font-size: 13.5px; font-weight: 600; color: #1428A0; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  .faq-q .q-label { font-size: 15px; font-weight: 800; margin-right: 4px; flex-shrink: 0; }
+  .faq-q .arrow { font-size: 11px; flex-shrink: 0; color: #999; margin-top: 2px; transition: transform 0.2s; }
+  .faq-item.open .arrow { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 12px 14px 14px; font-size: 13px; line-height: 1.75; color: #444; background: #f8f9fc; border-top: 1px solid #e8eaf2; white-space: pre-wrap; }
+  .faq-item.open .faq-a { display: block; }
+  .highlight { background: #fff176; border-radius: 2px; }
+  .no-result { text-align: center; padding: 48px 16px; color: #888; font-size: 14px; }
+  .tag-wrap { padding: 0 16px 4px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag { background: #eef0fa; color: #1428A0; border-radius: 20px; padding: 5px 11px; font-size: 12px; cursor: pointer; border: 1px solid #c5caee; }
+  .tag:hover { background: #1428A0; color: white; }
+
+  /* 관리자 */
+  .admin-toggle { text-align: center; padding: 10px; }
+  .admin-toggle button { background: none; border: none; color: #ccc; font-size: 11px; cursor: pointer; }
+  .admin-panel { display: none; background: #fff; border: 1.5px dashed #1428A0; border-radius: 10px; margin: 0 16px 16px; padding: 16px; }
+  .admin-panel h3 { font-size: 14px; color: #1428A0; margin-bottom: 10px; }
+  .admin-panel input, .admin-panel textarea { width: 100%; border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; font-family: inherit; }
+  .admin-panel textarea { height: 80px; resize: vertical; }
+  .admin-panel .btn-row { display: flex; gap: 8px; }
+  .admin-panel .btn-row button { flex: 1; padding: 9px; border-radius: 6px; border: none; font-size: 13px; cursor: pointer; }
+  .btn-add { background: #1428A0; color: white; }
+  .btn-cancel-form { background: #eee; color: #555; }
+  .edit-btns { display: flex; gap: 6px; margin-top: 8px; }
+  .edit-btns button { font-size: 11px; padding: 4px 9px; border-radius: 4px; border: none; cursor: pointer; }
+  .btn-edit { background: #e8eaf2; color: #333; }
+  .btn-del { background: #fdecea; color: #c62828; }
+  .pw-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+  .pw-modal.show { display: flex; }
+  .pw-box { background: white; border-radius: 12px; padding: 24px 20px; width: 280px; text-align: center; }
+  .pw-box h3 { font-size: 15px; margin-bottom: 12px; color: #1428A0; }
+  .pw-box input { width: 100%; border: 1.5px solid #ddd; border-radius: 8px; padding: 9px 12px; font-size: 14px; margin-bottom: 10px; text-align: center; letter-spacing: 4px; }
+  .pw-box .btn-row2 { display: flex; gap: 8px; }
+  .pw-box .btn-row2 button { flex:1; padding:9px; border-radius:6px; border:none; cursor:pointer; font-size:13px; }
+  footer { text-align: center; padding: 20px 16px; font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎉 삼성전자 감사 페스티벌</h1>
+  <p>국민과 함께, 삼성전자 감사 페스티벌 · 2026.06.08 ~ 07.05</p>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('info')">📋 행사안내</div>
+    <div class="tab" onclick="showTab('faq')">❓ FAQ 검색</div>
+  </div>
+</header>
+
+<!-- 행사안내 탭 -->
+<div id="page-info">
+  <div class="hero">
+    <div class="sub">함께해 주신 덕분에 지금의 삼성이 있습니다</div>
+    <div class="title">국민과 함께,<br>삼성전자 <span>감사 페스티벌</span></div>
+    <div class="period">📅 2026.06.08 (일) ~ 07.05 (일)</div>
+  </div>
+
+  <div class="benefits">
+    <div class="benefit-card">
+      <div class="benefit-badge">
+        <div class="pct">20%</div>
+        <div class="label">구매금액</div>
+      </div>
+      <div class="benefit-body">
+        <div class="title">디지털 온누리상품권 증정</div>
+        <div class="desc">제품 구매 시 구매금액의 20%를 디지털 온누리상품권으로 증정</div>
+        <div class="note">*동일 품목당 2대까지 신청 가능<br>*데이코, 하만, 소모품, 액세서리 등 일부 제품 제외<br>*이동통신사 구매 제품은 모델별 정액으로 지급</div>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-badge" style="background:#0a3d8f;">
+        <div class="pct">30%</div>
+        <div class="label">K-Hero</div>
+      </div>
+      <div class="benefit-body">
+        <div class="title">K-Hero 추가 혜택</div>
+        <div class="desc">군인·경찰·소방·교정공무원께 온누리상품권에 더해 10% 추가 혜택</div>
+        <div class="note">*삼성전자 패밀리룸에서 대상 모델 구매금액의 10% 추가 혜택 (구독 제외)</div>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-badge" style="background:#0f5499;">
+        <div class="pct" style="font-size:15px;">6개월</div>
+        <div class="label">구독료 지원</div>
+      </div>
+      <div class="benefit-body">
+        <div class="title">AI 구독클럽 구독료 지원</div>
+        <div class="desc">AI 구독클럽 6개월 구독료를 삼성전자 멤버십 포인트로 지원</div>
+        <div class="note">*PC/Tab/모니터 4년, 로봇청소기 5년, 그 외 TV·가전 6년 가입 한정 (스마트폰 제외)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🛍 참여 대상</div>
+    <div class="info-box">
+      만 <b>14세 이상</b> 대한민국 국민 또는 외국인 등록증(90일 이상 체류 시 발급) 보유자<br>
+      본인 명의 휴대폰으로 본인인증이 가능한 분<br>
+      <span style="font-size:12px;color:#888;">※ 이동통신사 가입자가 14세 미만일 경우 법정대리인 대리신청 가능</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📦 신청 제외 대상</div>
+    <div class="info-box">
+      <b>해외직구 / 병행수입 / 중고제품</b>은 신청 불가합니다.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📄 신청 방법</div>
+    <div class="info-box">
+      <b>삼성닷컴 / 갤럭시 캠퍼스 / 패밀리룸 / 삼성스토어</b> 구매 고객<br>
+      → 모델코드 + 시리얼 번호 입력으로 신청 가능<br><br>
+      <b>그 외 참여처</b> 구매 고객<br>
+      → 구매내역서 + 영수증 + 명판사진 제출 필요<br>
+      → 이동통신사 구매 시 '설정 &gt; 폰 정보' 화면 이미지 등록
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🔔 진행상황 알림</div>
+    <div class="info-box">
+      신청 단계별로 <b>카카오톡 또는 문자메시지</b>로 현황을 안내드립니다.<br>
+      ① 신청 접수 알림 → ② 검토 완료 알림 → ③ 지급 완료 알림
+    </div>
+  </div>
+
+  <div class="contact-box">
+    <div style="font-size:12px;opacity:0.85;margin-bottom:4px;">문의 · 오류 신고</div>
+    <div class="num">1588-3366</div>
+    <div class="sub">온누리상품권 문의: 1670-1600 (평일 09~18시)</div>
+  </div>
+
+  <footer>삼성전자 감사 페스티벌 공식 FAQ 페이지</footer>
+</div>
+
+<!-- FAQ 탭 -->
+<div id="page-faq">
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="예: 반품, 유효기간, 서류..." oninput="search()" onkeydown="if(event.key==='Enter')search()">
+      <button onclick="search()">검색</button>
+    </div>
+    <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕ 초기화</button>
+  </div>
+  <div class="tag-wrap">
+    <span class="tag" onclick="setTag('반품')">반품</span>
+    <span class="tag" onclick="setTag('양도')">양도</span>
+    <span class="tag" onclick="setTag('유효기간')">유효기간</span>
+    <span class="tag" onclick="setTag('진행사항')">진행사항</span>
+    <span class="tag" onclick="setTag('오류')">오류</span>
+    <span class="tag" onclick="setTag('해외')">해외직구</span>
+    <span class="tag" onclick="setTag('신용카드')">신용카드</span>
+    <span class="tag" onclick="setTag('서류')">서류</span>
+    <span class="tag" onclick="setTag('대상')">참여대상</span>
+  </div>
+  <div class="count" id="countText"></div>
+  <div class="faq-list" id="faqList"></div>
+  <div class="admin-toggle"><button onclick="openPwModal()">🔒 관리자</button></div>
+  <div class="admin-panel" id="adminPanel">
+    <h3>➕ Q&A 추가 / 수정</h3>
+    <input type="text" id="inputQ" placeholder="질문을 입력하세요">
+    <textarea id="inputA" placeholder="답변을 입력하세요"></textarea>
+    <input type="text" id="inputTags" placeholder="태그 (쉼표 구분, 예: 반품,환불)">
+    <input type="hidden" id="editIdx" value="-1">
+    <div class="btn-row">
+      <button class="btn-add" onclick="saveQA()">저장</button>
+      <button class="btn-cancel-form" onclick="cancelEdit()">취소</button>
+    </div>
+  </div>
+  <footer>삼성전자 감사 페스티벌 공식 FAQ 페이지</footer>
+</div>
+
+<!-- 비밀번호 모달 -->
+<div class="pw-modal" id="pwModal">
+  <div class="pw-box">
+    <h3>🔐 관리자 로그인</h3>
+    <input type="password" id="pwInput" placeholder="비밀번호" onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="btn-row2">
+      <button style="background:#1428A0;color:white;" onclick="checkPw()">확인</button>
+      <button style="background:#eee;color:#555;" onclick="closePwModal()">취소</button>
+    </div>
+    <p id="pwErr" style="color:red;font-size:12px;margin-top:8px;display:none;">비밀번호가 틀렸습니다.</p>
+  </div>
+</div>
+
+<script>
+const ADMIN_PW = '1234';
+let isAdmin = false;
+
+let faqs = [
+  { q:"구매한 제품을 반품하는 경우, 이미 받은 디지털 온누리상품권은 어떻게 되나요?", a:"제품을 반품하는 경우에는 페스티벌 혜택으로 받은 디지털 온누리상품권 전액을 반납하셔야 합니다.\n다만 동일제품으로 교환 시에는 반납하지 않으셔도 됩니다.", tags:["반품","환불","교환","온누리","상품권"] },
+  { q:"페스티벌에서 지급받은 디지털 온누리상품권은 다른 사람에게 양도 가능한가요?", a:"본 페스티벌을 통해 지급받으신 디지털 온누리상품권은 '삼성전자 감사 페스티벌 리워드'로서 '선물하기'를 통한 양도가 불가합니다.", tags:["양도","선물","온누리","상품권","리워드"] },
+  { q:"디지털 온누리상품권 사용처는 어디인가요? 사용 유효기간이 있나요?", a:"온누리상품권의 오프라인 가맹점 또는 디지털온누리 앱 내 온라인 전통시장관에서 사용 가능합니다.\n디지털온누리 앱에서 사용 가능한 가맹점을 확인하실 수 있습니다.\n\n유효 기간은 디지털온누리 앱 내 상품권 지급일로부터 5년입니다.\n자세한 내용은 온누리상품권 고객센터 1670-1600으로 연락 부탁드립니다.\n(평일 09시~18시 운영)", tags:["사용처","유효기간","가맹점","오프라인","온라인","전통시장","온누리","고객센터"] },
+  { q:"디지털 온누리상품권 신청 후 진행사항을 확인할 수 있나요?", a:"신청 단계별로 카카오톡(또는 문자메시지)으로 현황을 알려드립니다.\n\n① 신청 접수 알림 : 신청이 접수된 경우 신청 접수 알림톡이 발송됩니다.\n(신청 정보에 오류가 있어도, 알림톡으로 안내드릴 예정입니다.)\n② 검토 완료 알림 : 신청하신 내용에 이상이 없는 경우 검토 완료 알림톡이 발송됩니다.\n③ 지급 완료 알림 : 디지털 온누리상품권 증정 완료 시 '디지털온누리' 알림톡이 발송됩니다.", tags:["진행사항","확인","알림","카카오톡","문자","접수","검토","지급"] },
+  { q:"디지털 온누리상품권 신청 중 오류가 발생했습니다. 어디에 문의해야 하나요?", a:"1588-3366으로 연락 주시면 확인 후 안내해 드리겠습니다.", tags:["오류","문의","고객센터","연락","신청오류"] },
+  { q:"해외에서 구매한 상품 혹은 해외직구/병행수입/중고제품도 신청 가능한가요?", a:"해외직구/병행수입/중고제품은 신청 불가합니다.", tags:["해외","직구","병행수입","중고","신청불가"] },
+  { q:"구매자 명의가 아닌 다른 사람의 신용카드로 결제해도 상관없나요?", a:"결제 방법과 무관하게 구매자 본인의 삼성계정으로 신청할 경우 혜택이 지급됩니다.", tags:["신용카드","결제","타인","명의","삼성계정"] },
+  { q:"디지털 온누리상품권 혜택신청을 위해 필요한 서류는 무엇인가요?", a:"삼성닷컴/갤럭시 캠퍼스/삼성전자 패밀리룸/삼성스토어 구매고객은 제품의 모델코드와 시리얼 번호를 입력하면 신청이 가능합니다.\n이외의 페스티벌 참여처에서 구매하신 고객분들은 아래의 서류가 필요합니다.\n\n① 구매내역서\n② 영수증\n③ 명판사진 (제품에 부착된 명판(스티커)에서 모델명, 시리얼 번호 등 식별 정보가 보이도록 촬영한 사진)\n\n※ 갤럭시 제품군(데스크탑 PC 포함) 신청 시에는 구매인증사진 첨부가 필요합니다.\n\n이동통신사에서 제품을 구매한 경우 '설정' 메뉴의 '폰 정보' 화면 이미지를 등록하면 됩니다.", tags:["서류","필요서류","모델코드","시리얼","영수증","명판","구매내역서","신청방법"] },
+  { q:"페스티벌에 참여할 수 있는 대상은 누구인가요?", a:"만 14세 이상의 대한민국 국민 또는 외국인 등록증(90일 이상 체류 시 발급) 보유자 중 본인 명의의 휴대폰 번호로 본인인증이 가능한 분입니다.\n※ 이동통신사 가입자가 14세 미만일 경우 법정대리인이 대리신청 가능합니다.", tags:["대상","참여대상","외국인","나이","14세","본인인증","대리신청"] }
+];
+
+function showTab(name) {
+  document.getElementById('page-info').style.display = name==='info' ? 'block' : 'none';
+  document.getElementById('page-faq').style.display = name==='faq' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (name==='info'&&i===0)||(name==='faq'&&i===1)));
+  if (name==='faq') renderAll(faqs.map((f,i)=>({item:f,idx:i})), '');
+}
+
+function renderAll(filtered, kw) {
+  const list = document.getElementById('faqList');
+  const countEl = document.getElementById('countText');
+  list.innerHTML = '';
+  if (!filtered.length) {
+    list.innerHTML = '<div class="no-result">😥 관련 Q&A를 찾지 못했습니다.<br>다른 키워드로 검색해 보세요.</div>';
+    countEl.textContent = '';
+    return;
+  }
+  countEl.textContent = kw ? `"${kw}" 검색결과 ${filtered.length}건` : `전체 ${filtered.length}건`;
+  filtered.forEach(({item, idx}) => {
+    const div = document.createElement('div');
+    div.className = 'faq-item';
+    let qT = kw ? highlight(item.q, kw) : item.q;
+    let aT = kw ? highlight(item.a, kw) : item.a;
+    let editHTML = isAdmin ? `<div class="edit-btns"><button class="btn-edit" onclick="editQA(${idx})">✏️ 수정</button><button class="btn-del" onclick="deleteQA(${idx})">🗑 삭제</button></div>` : '';
+    div.innerHTML = `<div class="faq-q" onclick="toggle(this)"><span><span class="q-label">Q.</span>${qT}</span><span class="arrow">▼</span></div><div class="faq-a">${aT}${editHTML}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function highlight(text, kw) {
+  return text.replace(new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark class="highlight">$1</mark>');
+}
+function toggle(el) { el.closest('.faq-item').classList.toggle('open'); }
+function search() {
+  const kw = document.getElementById('searchInput').value.trim();
+  document.getElementById('clearBtn').style.display = kw ? 'inline-block' : 'none';
+  const filtered = kw ? faqs.map((f,i)=>({item:f,idx:i})).filter(({item}) => (item.q+item.a+(item.tags||[]).join(' ')).toLowerCase().includes(kw.toLowerCase())) : faqs.map((f,i)=>({item:f,idx:i}));
+  renderAll(filtered, kw);
+}
+function clearSearch() { document.getElementById('searchInput').value=''; document.getElementById('clearBtn').style.display='none'; renderAll(faqs.map((f,i)=>({item:f,idx:i})),''); }
+function setTag(kw) { document.getElementById('searchInput').value=kw; search(); }
+
+function openPwModal() {
+  if (isAdmin) { const p=document.getElementById('adminPanel'); p.style.display=p.style.display==='block'?'none':'block'; return; }
+  document.getElementById('pwModal').classList.add('show');
+  setTimeout(()=>document.getElementById('pwInput').focus(),100);
+}
+function closePwModal() { document.getElementById('pwModal').classList.remove('show'); document.getElementById('pwInput').value=''; document.getElementById('pwErr').style.display='none'; }
+function checkPw() {
+  if (document.getElementById('pwInput').value===ADMIN_PW) { isAdmin=true; closePwModal(); document.getElementById('adminPanel').style.display='block'; search(); }
+  else { document.getElementById('pwErr').style.display='block'; }
+}
+function saveQA() {
+  const q=document.getElementById('inputQ').value.trim(), a=document.getElementById('inputA').value.trim();
+  const tags=document.getElementById('inputTags').value.trim().split(',').map(t=>t.trim()).filter(Boolean);
+  const idx=parseInt(document.getElementById('editIdx').value);
+  if (!q||!a) { alert('질문과 답변을 모두 입력해주세요.'); return; }
+  if (idx>=0) faqs[idx]={q,a,tags}; else faqs.push({q,a,tags});
+  cancelEdit(); search();
+}
+function editQA(idx) { document.getElementById('inputQ').value=faqs[idx].q; document.getElementById('inputA').value=faqs[idx].a; document.getElementById('inputTags').value=(faqs[idx].tags||[]).join(', '); document.getElementById('editIdx').value=idx; document.getElementById('adminPanel').scrollIntoView({behavior:'smooth'}); }
+function deleteQA(idx) { if(confirm('삭제하시겠습니까?')) { faqs.splice(idx,1); search(); } }
+function cancelEdit() { document.getElementById('inputQ').value=''; document.getElementById('inputA').value=''; document.getElementById('inputTags').value=''; document.getElementById('editIdx').value=-1; }
+
+// 초기: 행사안내 탭
+showTab('info');
+</script>
+</body>
+</html>
